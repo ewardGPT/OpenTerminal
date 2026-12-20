@@ -10,6 +10,7 @@ export type WidgetType =
   | "watchlist"
   | "news"
   | "heatmap"
+  | "depth"
   | "screener"
   | "crypto"
   | "macro"
@@ -20,7 +21,9 @@ export type WidgetType =
   | "insider"
   | "tv"
   | "recap"
-  | "pricing";
+  | "pricing"
+  | "optionsflow"
+  | "orderflow";
 
 export type WidgetInstance = {
   id: string;
@@ -71,6 +74,7 @@ const SIZE_BY_TYPE: Record<WidgetType, { w: number; h: number }> = {
   watchlist: { w: 4, h: 7 },
   news: { w: 5, h: 8 },
   heatmap: { w: 7, h: 10 },
+  depth: { w: 7, h: 12 },
   screener: { w: 12, h: 9 },
   crypto: { w: 6, h: 9 },
   macro: { w: 5, h: 7 },
@@ -82,6 +86,8 @@ const SIZE_BY_TYPE: Record<WidgetType, { w: number; h: number }> = {
   tv: { w: 6, h: 11 },
   recap: { w: 5, h: 12 },
   pricing: { w: 7, h: 12 },
+  optionsflow: { w: 5, h: 8 },
+  orderflow: { w: 5, h: 8 },
 };
 
 export const useTerminal = create<TerminalState>()(

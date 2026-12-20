@@ -11,10 +11,13 @@ import ChartWidget from "./widgets/ChartWidget";
 import WatchlistWidget from "./widgets/WatchlistWidget";
 import NewsWidget from "./widgets/NewsWidget";
 import HeatmapWidget from "./widgets/HeatmapWidget";
+import DepthHeatmapWidget from "./widgets/DepthHeatmapWidget";
 import ScreenerWidget from "./widgets/ScreenerWidget";
 import CryptoWidget from "./widgets/CryptoWidget";
 import MacroWidget from "./widgets/MacroWidget";
 import PricingWidget from "./widgets/PricingWidget";
+import OptionsFlowWidget from "./widgets/OptionsFlowWidget";
+import OrderFlowWidget from "./widgets/OrderFlowWidget";
 import OptionsWidget from "./widgets/OptionsWidget";
 import PortfolioWidget from "./widgets/PortfolioWidget";
 import AiWidget from "./widgets/AiWidget";
@@ -33,10 +36,13 @@ function WidgetBody({ widget }: { widget: WidgetInstance }) {
     case "watchlist": return <WatchlistWidget />;
     case "news": return <NewsWidget widget={widget} />;
     case "heatmap": return <HeatmapWidget />;
+    case "depth": return <DepthHeatmapWidget />;
     case "screener": return <ScreenerWidget />;
     case "crypto": return <CryptoWidget />;
     case "macro": return <MacroWidget />;
     case "pricing": return <PricingWidget />;
+    case "optionsflow": return <OptionsFlowWidget />;
+    case "orderflow": return <OrderFlowWidget />;
     case "options": return <OptionsWidget widget={widget} />;
     case "portfolio": return <PortfolioWidget />;
     case "ai": return <AiWidget />;
@@ -95,7 +101,7 @@ function SymbolTag({ widget, activeSymbol }: { widget: WidgetInstance; activeSym
 
 const TITLES: Record<string, string> = {
   quote: "Quote", chart: "Chart", watchlist: "Watchlist", news: "News",
-  heatmap: "Heatmap", screener: "Screener", crypto: "Crypto",
+  heatmap: "Heatmap", depth: "Depth Map", screener: "Screener", crypto: "Crypto",
   macro: "Macro / Indexes", options: "Option Chain", portfolio: "Portfolio", ai: "AI Assistant",
   calendar: "Calendar", insider: "Insider Transactions", tv: "Live TV", recap: "Market Recap",
 };

@@ -33,4 +33,13 @@ pricingRouter.get("/openbb/flow/:symbol", (req, res) =>
   proxy(res, `/openbb/flow/${encodeURIComponent(req.params.symbol)}`, 30_000),
 );
 
+pricingRouter.get("/flow/order/:symbol", (req, res) =>
+  proxy(res, `/flow/order/${encodeURIComponent(req.params.symbol)}`, 30_000),
+);
+
+pricingRouter.get("/flow/options/:symbol", (req, res) => {
+  const qs = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
+  return proxy(res, `/flow/options/${encodeURIComponent(req.params.symbol)}${qs}`, 60_000);
+});
+
 pricingRouter.get("/openbb/macro", (_req, res) => proxy(res, "/openbb/macro", 30_000));
