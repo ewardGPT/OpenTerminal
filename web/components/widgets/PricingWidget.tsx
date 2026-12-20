@@ -16,6 +16,26 @@ import { apiGet, fmt } from "../../lib/api";
 
 type ModelRow = { model: string; price: number; residual: number };
 
+type FlowData = {
+  callVolume: number;
+  putVolume: number;
+  pcVolumeRatio: number | null;
+  pcOIRatio: number | null;
+  netPremium: number;
+  gexBn: number;
+  callGexBn: number;
+  putGexBn: number;
+  gammaRegime: string;
+};
+
+type OrderFlow = {
+  volumeRatio: number | null;
+  flowRatio: number | null;
+  dollarVolume: number;
+  upVolume: number;
+  downVolume: number;
+};
+
 type PricingData = {
   symbol: string;
   expiry: string;
@@ -31,6 +51,7 @@ type PricingData = {
   veto: boolean;
   strike: number;
   models: ModelRow[];
+  flow?: FlowData;
 };
 
 type Quote = {
@@ -68,6 +89,12 @@ export default function PricingWidget() {
     queryKey: ["openbb-macro"],
     queryFn: () => apiGet<Macro>("/api/openbb/macro"),
     refetchInterval: 60_000,
+    retry: 1,
+  });
+  const orderFlow = useQuery({
+    queryKey: ["openbb-flow", underlying],
+    queryFn: () => apiGet<OrderFlow>(`/api/openbb/flow/${underlying}`),
+    refetchInterval: 30_000,
     retry: 1,
   });
 
@@ -139,6 +166,29 @@ export default function PricingWidget() {
           </table>
         </>
       )}
+
+      <div className="grid grid-cols-2 gap-1 border-t border-[var(--border)] px-2 py-1">
+        <div>
+          <div className="dim text-[9px] uppercase">Options flow</div>
+          {d?.flow ? (
+            <>
+              <div>P/C vol <span className="amber">{d.flow.pcVolumeRatio?.toFixed(2) ?? "–"}</span> · P/C OI <span className="amber">{d.flow.pcOIRatio?.toFixed(2) ?? "–"}</span></div>
+              <div>Net prem <span className={d.flow.netPremium >= 0 ? "up" : "down"}>${fmt(d.flow.netPremium / 1e6, 2)}M</span></div>
+              <div>GEX <span className={d.flow.gexBn >= 0 ? "up" : "down"}>{fmt(d.flow.gexBn, 2)}B</span> <span className="dim">{d.flow.gammaRegime}</span></div>
+            </>
+          ) : <div className="dim">chain flow…</div>}
+        </div>
+        <div>
+          <div className="dim text-[9px] uppercase">Order flow</div>
+          {orderFlow.data ? (
+            <>
+              <div>Vol <span className="amber">{orderFlow.data.volumeRatio?.toFixed(2) ?? "–"}×</span> 20d</div>
+              <div>Up/Dn <span className={(orderFlow.data.flowRatio ?? 0) >= 0 ? "up" : "down"}>{orderFlow.data.flowRatio?.toFixed(2) ?? "–"}</span></div>
+              <div>$ vol <span className="amber">${fmt(orderFlow.data.dollarVolume / 1e9, 2)}B</span></div>
+            </>
+          ) : <div className="dim">tape…</div>}
+        </div>
+      </div>
 
       <div className="mt-auto border-t border-[var(--border)] px-2 py-1 flex gap-3">
         <span className="dim text-[9px] uppercase">OpenBB</span>

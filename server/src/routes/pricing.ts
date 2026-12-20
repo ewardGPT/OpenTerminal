@@ -29,4 +29,8 @@ pricingRouter.get("/openbb/quote/:symbol", (req, res) =>
   proxy(res, `/openbb/quote/${encodeURIComponent(req.params.symbol)}`, 30_000),
 );
 
+pricingRouter.get("/openbb/flow/:symbol", (req, res) =>
+  proxy(res, `/openbb/flow/${encodeURIComponent(req.params.symbol)}`, 30_000),
+);
+
 pricingRouter.get("/openbb/macro", (_req, res) => proxy(res, "/openbb/macro", 30_000));
