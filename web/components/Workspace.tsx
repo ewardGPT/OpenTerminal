@@ -14,6 +14,7 @@ import HeatmapWidget from "./widgets/HeatmapWidget";
 import ScreenerWidget from "./widgets/ScreenerWidget";
 import CryptoWidget from "./widgets/CryptoWidget";
 import MacroWidget from "./widgets/MacroWidget";
+import PricingWidget from "./widgets/PricingWidget";
 import OptionsWidget from "./widgets/OptionsWidget";
 import PortfolioWidget from "./widgets/PortfolioWidget";
 import AiWidget from "./widgets/AiWidget";
@@ -35,6 +36,7 @@ function WidgetBody({ widget }: { widget: WidgetInstance }) {
     case "screener": return <ScreenerWidget />;
     case "crypto": return <CryptoWidget />;
     case "macro": return <MacroWidget />;
+    case "pricing": return <PricingWidget />;
     case "options": return <OptionsWidget widget={widget} />;
     case "portfolio": return <PortfolioWidget />;
     case "ai": return <AiWidget />;
