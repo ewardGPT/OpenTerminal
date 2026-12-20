@@ -7,6 +7,11 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from "rec
 import { useTerminal } from "../../store/terminal";
 import Flash from "../Flash";
 
+type OpenBBMacro = {
+  vix: number;
+  curve: Array<{ maturity: string; rate: number; years: number }>;
+};
+
 type MacroData = {
   yields: Array<{ tenor: string; value: number | null }>;
   vix: number | null;
@@ -23,6 +28,14 @@ export default function MacroWidget() {
     queryFn: () => apiGet<MacroData>(`/api/macro?region=${region}`),
     refetchInterval: 1_000,
   });
+  // OpenBB is the preferred source for VIX and the US 10Y; the terminal's own
+  // macro route stays as the fallback when the Python backend is down.
+  const { data: obb } = useQuery({
+    queryKey: ["openbb-macro"],
+    queryFn: () => apiGet<OpenBBMacro>("/api/openbb/macro"),
+    refetchInterval: 60_000,
+    retry: 1,
+  });
 
   return (
     <div>
@@ -38,7 +51,7 @@ export default function MacroWidget() {
       ) : !data ? (
         <div className="p-2 dim">Loading macro data…</div>
       ) : (
-        <MacroBody data={data} region={region} setActiveSymbol={setActiveSymbol} />
+        <MacroBody data={data} region={region} setActiveSymbol={setActiveSymbol} obb={obb} />
       )}
     </div>
   );
@@ -48,18 +61,23 @@ function MacroBody({
   data,
   region,
   setActiveSymbol,
+  obb,
 }: {
   data: MacroData;
   region: "us" | "eu";
   setActiveSymbol: (s: string) => void;
+  obb?: OpenBBMacro;
 }) {
+  const vix = obb?.vix ?? data.vix;
+  const tenY = obb?.curve.find((c) => c.maturity === "year_10")?.rate;
   return (
     <div>
       <div className="px-2 py-1 dim text-[10px] uppercase flex justify-between">
         <span>{region === "eu" ? "Euro Area AAA Yield Curve" : "US Treasury Yield Curve"}</span>
-        {region === "us" && data.vix !== null && (
+        {region === "us" && vix != null && (
           <span className="cursor-pointer" onClick={() => setActiveSymbol("^VIX")}>
-            VIX <Flash value={data.vix} className="amber">{fmt(data.vix, 2)}</Flash>
+            VIX <Flash value={vix} className="amber">{fmt(vix, 2)}</Flash>
+            {tenY !== undefined && <> · 10Y <span className="amber">{fmt(tenY * 100, 2)}%</span></>}
           </span>
         )}
         {region === "eu" && (data.policyRate !== null || data.inflation !== null) && (
