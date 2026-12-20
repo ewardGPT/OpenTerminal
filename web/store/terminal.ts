@@ -58,6 +58,8 @@ const DEFAULT_WIDGETS: WidgetInstance[] = [
   { id: "w-watchlist", type: "watchlist", linked: false },
   { id: "w-news", type: "news", linked: true },
   { id: "w-macro", type: "macro", linked: false },
+  { id: "w-optionsflow", type: "optionsflow", linked: false },
+  { id: "w-orderflow", type: "orderflow", linked: false },
 ];
 
 const DEFAULT_LAYOUT: LayoutItem[] = [
@@ -66,6 +68,8 @@ const DEFAULT_LAYOUT: LayoutItem[] = [
   { i: "w-watchlist", x: 7, y: 6, w: 5, h: 6 },
   { i: "w-news", x: 0, y: 12, w: 7, h: 7 },
   { i: "w-macro", x: 7, y: 12, w: 5, h: 7 },
+  { i: "w-optionsflow", x: 0, y: 19, w: 5, h: 8 },
+  { i: "w-orderflow", x: 5, y: 19, w: 5, h: 8 },
 ];
 
 const SIZE_BY_TYPE: Record<WidgetType, { w: number; h: number }> = {
