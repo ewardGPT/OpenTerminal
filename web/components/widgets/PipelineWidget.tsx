@@ -5,6 +5,15 @@ import { apiGet, fmt } from "../../lib/api";
 
 type Stage = { name: string; paper: number; clean: number };
 
+type LiveTrades = {
+  available: boolean;
+  entries: number;
+  exits: number;
+  totalPnl: number;
+  byStrategy: Record<string, { exits: number; pnl: number }>;
+  last: { strategy?: string; reason?: string; pnl?: number; ts?: string } | null;
+};
+
 type Pipeline = {
   updated: string;
   paper: {
@@ -15,6 +24,7 @@ type Pipeline = {
   };
   clean: { signals: number; alerts: number; fills: number; runner: boolean; practice: boolean };
   shadow: { label: string | null; sessions: number | null; updated: string | null };
+  liveTrades: LiveTrades;
   stages: Stage[];
 };
 
@@ -63,6 +73,23 @@ export default function PipelineWidget() {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="border-t border-[var(--border)] px-2 py-1">
+        <div className="flex justify-between">
+          <span className="dim text-[9px] uppercase">Live trades · {data.liveTrades.exits} exits</span>
+          <span className={data.liveTrades.totalPnl >= 0 ? "up" : "down"}>${fmt(data.liveTrades.totalPnl, 0)}</span>
+        </div>
+        <div className="flex flex-wrap gap-x-2">
+          {Object.entries(data.liveTrades.byStrategy).map(([k, v]) => (
+            <span key={k}>{k} <span className={v.pnl >= 0 ? "up" : "down"}>{fmt(v.pnl, 0)}</span></span>
+          ))}
+        </div>
+        {data.liveTrades.last && (
+          <div className="dim truncate">
+            {data.liveTrades.last.strategy} · {data.liveTrades.last.reason} · {data.liveTrades.last.ts}
+          </div>
+        )}
       </div>
 
       <div className="border-t border-[var(--border)] px-2 py-1">
