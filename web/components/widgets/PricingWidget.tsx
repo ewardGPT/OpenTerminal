@@ -68,20 +68,22 @@ type Macro = {
   source: string;
 };
 
-const UNDERLYINGS = ["QQQ", "SPY"] as const;
+const DEFAULT_UNDERLYING = "QQQ";
+const QUICK_UNDERLYINGS = ["QQQ", "SPY"] as const;
 
 export default function PricingWidget() {
-  const [underlying, setUnderlying] = useState<string>("QQQ");
+  const [underlying, setUnderlying] = useState<string>(DEFAULT_UNDERLYING);
+  const symbol = underlying.trim().toUpperCase() || DEFAULT_UNDERLYING;
 
   const pricing = useQuery({
-    queryKey: ["pricing", underlying],
-    queryFn: () => apiGet<PricingData>(`/api/pricing/${underlying}`),
+    queryKey: ["pricing", symbol],
+    queryFn: () => apiGet<PricingData>(`/api/pricing/${symbol}`),
     refetchInterval: 120_000,
     retry: 1,
   });
   const quote = useQuery({
-    queryKey: ["openbb-quote", underlying],
-    queryFn: () => apiGet<Quote>(`/api/openbb/quote/${underlying}`),
+    queryKey: ["openbb-quote", symbol],
+    queryFn: () => apiGet<Quote>(`/api/openbb/quote/${symbol}`),
     refetchInterval: 30_000,
     retry: 1,
   });
@@ -92,8 +94,8 @@ export default function PricingWidget() {
     retry: 1,
   });
   const orderFlow = useQuery({
-    queryKey: ["openbb-flow", underlying],
-    queryFn: () => apiGet<OrderFlow>(`/api/openbb/flow/${underlying}`),
+    queryKey: ["openbb-flow", symbol],
+    queryFn: () => apiGet<OrderFlow>(`/api/openbb/flow/${symbol}`),
     refetchInterval: 30_000,
     retry: 1,
   });
@@ -107,11 +109,19 @@ export default function PricingWidget() {
   return (
     <div className="flex flex-col text-[11px]">
       <div className="flex items-center gap-1 px-2 py-1 border-b border-[var(--border)]">
-        {UNDERLYINGS.map((u) => (
-          <button key={u} className={`term-btn ${underlying === u ? "active" : ""}`} onClick={() => setUnderlying(u)}>
+        <input
+          className="w-16 uppercase text-[10px]"
+          aria-label="Underlying symbol"
+          placeholder="Ticker"
+          value={underlying}
+          onChange={(e) => setUnderlying(e.target.value.toUpperCase())}
+        />
+        {QUICK_UNDERLYINGS.map((u) => (
+          <button key={u} className={`term-btn ${symbol === u ? "active" : ""}`} onClick={() => setUnderlying(u)}>
             {u}
           </button>
         ))}
+        <span className="amber">{symbol}</span>
         {d && <span className="dim ml-auto">{d.expiry} · K {fmt(d.strike, 0)}</span>}
         <span className={`ml-2 ${verdictClass}`}>{verdict}</span>
       </div>

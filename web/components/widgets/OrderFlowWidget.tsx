@@ -18,13 +18,15 @@ type OrderFlow = {
   source: string;
 };
 
-const UNDERLYINGS = ["QQQ", "SPY"] as const;
+const DEFAULT_UNDERLYING = "QQQ";
+const QUICK_UNDERLYINGS = ["QQQ", "SPY"] as const;
 
 export default function OrderFlowWidget() {
-  const [underlying, setUnderlying] = useState<string>("QQQ");
+  const [underlying, setUnderlying] = useState<string>(DEFAULT_UNDERLYING);
+  const symbol = underlying.trim().toUpperCase() || DEFAULT_UNDERLYING;
   const { data, error } = useQuery({
-    queryKey: ["order-flow", underlying],
-    queryFn: () => apiGet<OrderFlow>(`/api/flow/order/${underlying}`),
+    queryKey: ["order-flow", symbol],
+    queryFn: () => apiGet<OrderFlow>(`/api/flow/order/${symbol}`),
     refetchInterval: 30_000,
     retry: 1,
   });
@@ -39,11 +41,19 @@ export default function OrderFlowWidget() {
   return (
     <div className="flex flex-col text-[11px]">
       <div className="flex items-center gap-1 px-2 py-1 border-b border-[var(--border)]">
-        {UNDERLYINGS.map((u) => (
-          <button key={u} className={`term-btn ${underlying === u ? "active" : ""}`} onClick={() => setUnderlying(u)}>
+        <input
+          className="w-16 uppercase text-[10px]"
+          aria-label="Underlying symbol"
+          placeholder="Ticker"
+          value={underlying}
+          onChange={(e) => setUnderlying(e.target.value.toUpperCase())}
+        />
+        {QUICK_UNDERLYINGS.map((u) => (
+          <button key={u} className={`term-btn ${symbol === u ? "active" : ""}`} onClick={() => setUnderlying(u)}>
             {u}
           </button>
         ))}
+        <span className="amber">{symbol}</span>
         {data && <span className="dim ml-auto">{data.date} · {data.source}</span>}
       </div>
 
