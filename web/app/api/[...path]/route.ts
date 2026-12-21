@@ -26,12 +26,24 @@ async function proxy(req: NextRequest, path: string[]): Promise<NextResponse> {
     headers,
     body: hasBody ? await req.text() : undefined,
     cache: "no-store",
+    signal: req.signal,
   });
+
+  const upstreamType = upstream.headers.get("content-type") ?? "application/json";
+  // SSE must stream through: buffering it with arrayBuffer() would hold the
+  // response open until the upstream tail ends. Aborting on disconnect also
+  // closes the upstream connection.
+  if (upstreamType.startsWith("text/event-stream") && upstream.body) {
+    return new NextResponse(upstream.body, {
+      status: upstream.status,
+      headers: { "content-type": upstreamType, "cache-control": "no-cache, no-transform" },
+    });
+  }
 
   const body = upstream.status === 204 ? null : await upstream.arrayBuffer();
   return new NextResponse(body, {
     status: upstream.status,
-    headers: { "content-type": upstream.headers.get("content-type") ?? "application/json" },
+    headers: { "content-type": upstreamType },
   });
 }
 
