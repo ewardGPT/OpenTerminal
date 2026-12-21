@@ -18,6 +18,8 @@ import MacroWidget from "./widgets/MacroWidget";
 import PricingWidget from "./widgets/PricingWidget";
 import OptionsFlowWidget from "./widgets/OptionsFlowWidget";
 import OrderFlowWidget from "./widgets/OrderFlowWidget";
+import PaperPnlWidget from "./widgets/PaperPnlWidget";
+import PipelineWidget from "./widgets/PipelineWidget";
 import OptionsWidget from "./widgets/OptionsWidget";
 import PortfolioWidget from "./widgets/PortfolioWidget";
 import AiWidget from "./widgets/AiWidget";
@@ -43,6 +45,8 @@ function WidgetBody({ widget }: { widget: WidgetInstance }) {
     case "pricing": return <PricingWidget />;
     case "optionsflow": return <OptionsFlowWidget />;
     case "orderflow": return <OrderFlowWidget />;
+    case "paperpnl": return <PaperPnlWidget />;
+    case "pipeline": return <PipelineWidget />;
     case "options": return <OptionsWidget widget={widget} />;
     case "portfolio": return <PortfolioWidget />;
     case "ai": return <AiWidget />;
@@ -104,6 +108,8 @@ const TITLES: Record<string, string> = {
   heatmap: "Heatmap", depth: "Depth Map", screener: "Screener", crypto: "Crypto",
   macro: "Macro / Indexes", options: "Option Chain", portfolio: "Portfolio", ai: "AI Assistant",
   calendar: "Calendar", insider: "Insider Transactions", tv: "Live TV", recap: "Market Recap",
+  pricing: "Pricing Models", optionsflow: "Options Flow", orderflow: "Order Flow",
+  paperpnl: "Paper PnL", pipeline: "Pipeline",
 };
 
 export default function Workspace() {
@@ -113,10 +119,23 @@ export default function Workspace() {
   const removeWidget = useTerminal((s) => s.removeWidget);
   const toggleLinked = useTerminal((s) => s.toggleLinked);
   const activeSymbol = useTerminal((s) => s.activeSymbol);
+  const [expanded, setExpanded] = useState<string | null>(null);
 
-  const symbolAware = new Set(["quote", "chart", "news", "options", "insider"]);
+  const symbolAware: Record<string, true> = {
+    quote: true, chart: true, news: true, options: true, insider: true,
+  };
+  const expandedWidget = widgets.find((w) => w.id === expanded);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
+    <>
     <Grid
       className="layout"
       layout={layout}
@@ -132,10 +151,10 @@ export default function Workspace() {
             <div className="panel-title">
               <span>
                 {TITLES[w.type]}
-                {symbolAware.has(w.type) && <SymbolTag widget={w} activeSymbol={activeSymbol} />}
+                {symbolAware[w.type] && <SymbolTag widget={w} activeSymbol={activeSymbol} />}
               </span>
               <span className="flex gap-2 items-center">
-                {symbolAware.has(w.type) && (
+                {symbolAware[w.type] && (
                   <button
                     title={w.linked ? "Linked to active symbol (click to unlink)" : "Unlinked (click to link)"}
                     onMouseDown={(e) => e.stopPropagation()}
@@ -145,6 +164,14 @@ export default function Workspace() {
                     ⛓
                   </button>
                 )}
+                <button
+                  title="Open as a full page"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={() => setExpanded(w.id)}
+                  className="dim hover:text-[var(--amber)]"
+                >
+                  ⤢
+                </button>
                 <button
                   onMouseDown={(e) => e.stopPropagation()}
                   onClick={() => removeWidget(w.id)}
@@ -163,5 +190,32 @@ export default function Workspace() {
         </div>
       ))}
     </Grid>
+
+    {expandedWidget && (
+      <div className="fixed inset-0 z-50 bg-[var(--bg)] p-2">
+        <div className="terminal-panel h-full">
+          <div className="panel-title">
+            <span>{TITLES[expandedWidget.type]}</span>
+            <span className="flex gap-2 items-center">
+              <button onClick={() => setExpanded(null)} className="dim hover:text-[var(--amber)]" title="Back to the grid (Esc)">
+                ⤡
+              </button>
+              <button
+                onClick={() => { removeWidget(expandedWidget.id); setExpanded(null); }}
+                className="dim hover:text-[var(--down)]"
+              >
+                ✕
+              </button>
+            </span>
+          </div>
+          <div className="flex-1 overflow-auto min-h-0">
+            <WidgetErrorBoundary name={TITLES[expandedWidget.type]}>
+              <WidgetBody widget={expandedWidget} />
+            </WidgetErrorBoundary>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

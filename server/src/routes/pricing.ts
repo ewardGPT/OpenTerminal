@@ -43,3 +43,7 @@ pricingRouter.get("/flow/options/:symbol", (req, res) => {
 });
 
 pricingRouter.get("/openbb/macro", (_req, res) => proxy(res, "/openbb/macro", 30_000));
+
+pricingRouter.get("/paper/pnl", (_req, res) => proxy(res, "/paper/pnl", 30_000));
+
+pricingRouter.get("/pipeline", (_req, res) => proxy(res, "/pipeline", 30_000));

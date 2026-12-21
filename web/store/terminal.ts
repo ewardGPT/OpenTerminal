@@ -23,7 +23,9 @@ export type WidgetType =
   | "recap"
   | "pricing"
   | "optionsflow"
-  | "orderflow";
+  | "orderflow"
+  | "paperpnl"
+  | "pipeline";
 
 export type WidgetInstance = {
   id: string;
@@ -61,17 +63,23 @@ const DEFAULT_WIDGETS: WidgetInstance[] = [
   { id: "w-optionsflow", type: "optionsflow", linked: false },
   { id: "w-orderflow", type: "orderflow", linked: false },
   { id: "w-pricing", type: "pricing", linked: false },
+  { id: "w-paperpnl", type: "paperpnl", linked: false },
+  { id: "w-pipeline", type: "pipeline", linked: false },
 ];
 
+// A packed 12-column grid: every band sums to 12 and each block ends on the
+// same row as its neighbour (12, 20, 36, 46), so there are no ragged gaps.
 const DEFAULT_LAYOUT: LayoutItem[] = [
-  { i: "w-chart", x: 0, y: 0, w: 7, h: 12 },
-  { i: "w-quote", x: 7, y: 0, w: 5, h: 6 },
-  { i: "w-watchlist", x: 7, y: 6, w: 5, h: 6 },
-  { i: "w-news", x: 0, y: 12, w: 7, h: 7 },
-  { i: "w-macro", x: 7, y: 12, w: 5, h: 7 },
-  { i: "w-optionsflow", x: 0, y: 19, w: 5, h: 8 },
-  { i: "w-orderflow", x: 5, y: 19, w: 5, h: 8 },
-  { i: "w-pricing", x: 0, y: 27, w: 7, h: 12 },
+  { i: "w-chart", x: 0, y: 0, w: 8, h: 12 },
+  { i: "w-quote", x: 8, y: 0, w: 4, h: 6 },
+  { i: "w-watchlist", x: 8, y: 6, w: 4, h: 6 },
+  { i: "w-news", x: 0, y: 12, w: 6, h: 8 },
+  { i: "w-macro", x: 6, y: 12, w: 6, h: 8 },
+  { i: "w-pricing", x: 0, y: 20, w: 6, h: 16 },
+  { i: "w-optionsflow", x: 6, y: 20, w: 6, h: 8 },
+  { i: "w-orderflow", x: 6, y: 28, w: 6, h: 8 },
+  { i: "w-paperpnl", x: 0, y: 36, w: 6, h: 10 },
+  { i: "w-pipeline", x: 6, y: 36, w: 6, h: 10 },
 ];
 
 const SIZE_BY_TYPE: Record<WidgetType, { w: number; h: number }> = {
@@ -94,6 +102,8 @@ const SIZE_BY_TYPE: Record<WidgetType, { w: number; h: number }> = {
   pricing: { w: 7, h: 12 },
   optionsflow: { w: 5, h: 8 },
   orderflow: { w: 5, h: 8 },
+  paperpnl: { w: 6, h: 10 },
+  pipeline: { w: 6, h: 10 },
 };
 
 export const useTerminal = create<TerminalState>()(

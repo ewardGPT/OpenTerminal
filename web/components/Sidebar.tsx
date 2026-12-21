@@ -18,6 +18,8 @@ const ITEMS: Array<{ type: WidgetType; label: string; key: string }> = [
   { type: "pricing", label: "PRICING", key: "" },
   { type: "optionsflow", label: "OPTIONS FLOW", key: "" },
   { type: "orderflow", label: "ORDER FLOW", key: "" },
+  { type: "paperpnl", label: "PAPER PNL", key: "" },
+  { type: "pipeline", label: "PIPELINE", key: "" },
   { type: "calendar", label: "CALENDAR", key: "" },
   { type: "insider", label: "INSIDER", key: "" },
   { type: "tv", label: "LIVE TV", key: "" },
