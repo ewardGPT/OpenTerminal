@@ -25,7 +25,8 @@ export type WidgetType =
   | "optionsflow"
   | "orderflow"
   | "paperpnl"
-  | "pipeline";
+  | "pipeline"
+  | "tvstate";
 
 export type WidgetInstance = {
   id: string;
@@ -104,6 +105,7 @@ const SIZE_BY_TYPE: Record<WidgetType, { w: number; h: number }> = {
   orderflow: { w: 5, h: 8 },
   paperpnl: { w: 6, h: 10 },
   pipeline: { w: 6, h: 10 },
+  tvstate: { w: 6, h: 10 },
 };
 
 export const useTerminal = create<TerminalState>()(

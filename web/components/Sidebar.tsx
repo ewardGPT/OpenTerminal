@@ -20,6 +20,7 @@ const ITEMS: Array<{ type: WidgetType; label: string; key: string }> = [
   { type: "orderflow", label: "ORDER FLOW", key: "" },
   { type: "paperpnl", label: "PAPER PNL", key: "" },
   { type: "pipeline", label: "PIPELINE", key: "" },
+  { type: "tvstate", label: "TV STATE", key: "" },
   { type: "calendar", label: "CALENDAR", key: "" },
   { type: "insider", label: "INSIDER", key: "" },
   { type: "tv", label: "LIVE TV", key: "" },

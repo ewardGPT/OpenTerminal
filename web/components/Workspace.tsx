@@ -20,6 +20,7 @@ import OptionsFlowWidget from "./widgets/OptionsFlowWidget";
 import OrderFlowWidget from "./widgets/OrderFlowWidget";
 import PaperPnlWidget from "./widgets/PaperPnlWidget";
 import PipelineWidget from "./widgets/PipelineWidget";
+import TvStateWidget from "./widgets/TvStateWidget";
 import OptionsWidget from "./widgets/OptionsWidget";
 import PortfolioWidget from "./widgets/PortfolioWidget";
 import AiWidget from "./widgets/AiWidget";
@@ -47,6 +48,7 @@ function WidgetBody({ widget }: { widget: WidgetInstance }) {
     case "orderflow": return <OrderFlowWidget />;
     case "paperpnl": return <PaperPnlWidget />;
     case "pipeline": return <PipelineWidget />;
+    case "tvstate": return <TvStateWidget />;
     case "options": return <OptionsWidget widget={widget} />;
     case "portfolio": return <PortfolioWidget />;
     case "ai": return <AiWidget />;
