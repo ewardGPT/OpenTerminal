@@ -60,6 +60,7 @@ const DEFAULT_WIDGETS: WidgetInstance[] = [
   { id: "w-macro", type: "macro", linked: false },
   { id: "w-optionsflow", type: "optionsflow", linked: false },
   { id: "w-orderflow", type: "orderflow", linked: false },
+  { id: "w-pricing", type: "pricing", linked: false },
 ];
 
 const DEFAULT_LAYOUT: LayoutItem[] = [
@@ -70,6 +71,7 @@ const DEFAULT_LAYOUT: LayoutItem[] = [
   { i: "w-macro", x: 7, y: 12, w: 5, h: 7 },
   { i: "w-optionsflow", x: 0, y: 19, w: 5, h: 8 },
   { i: "w-orderflow", x: 5, y: 19, w: 5, h: 8 },
+  { i: "w-pricing", x: 0, y: 27, w: 7, h: 12 },
 ];
 
 const SIZE_BY_TYPE: Record<WidgetType, { w: number; h: number }> = {
